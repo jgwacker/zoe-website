@@ -1,0 +1,44 @@
+---
+import Layout from '@layouts/Page.astro';
+import LinkList from '@components/LinkList.astro';
+import { photographyAwards } from '@links/registry';
+import AwardExhibit from '@components/AwardExhibit.astro';
+---
+
+<Layout title="Crisscross Circuit 2026">
+  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+
+  <AwardExhibit slot="hero"
+    image="/images/photography_awards/crisscross-2026-woman-in-red.jpg"
+    alt="A woman in Day of the Dead calavera face paint and a crown of red roses, dressed in red and holding a red fan at night."
+    title="Woman in Red" year={2026} result="Accepted"
+    place="Mission District, San Francisco"
+    contest="Crisscross Circuit 2026, India · Salon 2"
+    division="Photo Travel"
+    recognized="PSA 2026-1316" />
+
+  {/* Draft written for Zoe; she should rewrite it in her own words. */}
+  <p class="intro">
+I entered the Crisscross Circuit, a set of five photo salons in India recognized by the Photographic Society of
+America (PSA). Each salon has its own jury, so every photo is judged five separate times. I entered 16 photos, and
+two were accepted: "Woman in Red," from the Día de los Muertos procession in San Francisco's Mission District, in the
+Photo Travel section of Salon 2, and "Colony Panorama," of a king penguin colony in Tierra del Fuego, in the Nature
+section of Salon 3.
+  </p>
+
+  <figure class="photo">
+    <img
+      src="/images/photography_awards/crisscross-2026-colony-panorama.jpg"
+      alt="A colony of king penguins standing in a row among golden grass, with the sea behind them."
+      width="1600"
+      height="900"
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption>Colony Panorama · Tierra del Fuego, Chile · Nature, Salon 3</figcaption>
+  </figure>
+
+  <p>
+    See the <a href="https://crisscross.fotosalons.in">circuit website</a>.
+  </p>
+</Layout>
