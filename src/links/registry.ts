@@ -33,6 +33,8 @@ export const photographySections = [
   { href: '/photography/series',    label: 'Series' },
 ];
 export const photographyAwards: LinkItem[] = [
+  { href: '/photography/awards/crisscross-circuit-2026', label: 'Crisscross Circuit 2026', result: 'Accepted', note: 'India · “Woman in Red” and “Colony Panorama” · PSA' },
+  { href: '/photography/awards/campina-2026', label: 'Campina International Exhibition of Photography 2026', result: 'Accepted', note: 'Romania · 3 photos accepted · PSA' },
   { href: '/photography/awards/petange-youth-photo-contest-2026', label: 'Pétange International Youth Photo Contest 2026', result: 'Accepted', note: 'Group A (16 and under) · “Two Penguins” · FIAP' },
   { href: '/photography/awards/global-peace-photo-award-2026', label: 'Global Peace Photo Award 2026', result: 'Shortlisted', note: 'Children’s Peace Image of the Year · “Faces of Peace”', image: '/images/photography_awards/gppa-2026-5.jpg', featured: true },
   { href: '/photography/awards/npcfk-competition-shelter-2026', label: 'The Shelter: National Photography Competition for Kids June 2026', result: 'Notable Entry', note: 'Rising Photographers (ages 12–14)' },

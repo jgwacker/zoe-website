@@ -1,0 +1,56 @@
+---
+import Layout from '@layouts/Page.astro';
+import LinkList from '@components/LinkList.astro';
+import { photographyAwards } from '@links/registry';
+import AwardExhibit from '@components/AwardExhibit.astro';
+---
+
+<Layout title="Campina International Exhibition of Photography 2026">
+  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+
+  <AwardExhibit slot="hero"
+    image="/images/photography_awards/campina-2026-sphinx-and-pyramid.jpg"
+    alt="The Great Sphinx of Giza in profile, with a pyramid rising behind it under a pale blue sky."
+    title="The Sphinx and the Pyramid" year={2026} result="Accepted"
+    place="Giza, Egypt"
+    contest="Campina International Exhibition of Photography 2026, Campina Photographic Exhibitions Society, Romania"
+    division="Photo Travel"
+    recognized="PSA 2026-1158 · GPU L260067" />
+
+  {/* Draft written for Zoe; she should rewrite it in her own words. */}
+  <p class="intro">
+I entered the Campina International Exhibition of Photography in Romania, which is recognized by the Photographic
+Society of America (PSA). I sent 20 photos across five sections: color, monochrome, nature, travel, and
+photojournalism. Three of them were accepted, each in a different section. They were my first PSA acceptances.
+  </p>
+
+  <ul>
+    <li><strong>Photo Travel:</strong> The Sphinx and the Pyramid</li>
+    <li><strong>Color:</strong> Paine Overlook</li>
+    <li><strong>Nature:</strong> Two Penguins</li>
+  </ul>
+
+  <figure class="photo">
+    <img
+      src="/images/photography_awards/campina-2026-paine-overlook.jpg"
+      alt="Snow-capped peaks above a turquoise lake and green hills in Torres del Paine, seen from a gravel trail lined with posts."
+      width="1067"
+      height="1600"
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption>Paine Overlook · Torres del Paine, Chile</figcaption>
+  </figure>
+
+  <figure class="photo">
+    <img
+      src="/images/photography_awards/npcfk-shelter-2026.jpg"
+      alt="Two king penguins standing side by side on golden grass, one flipper overlapping the other."
+      width="864"
+      height="1080"
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption>Two Penguins · Patagonia, Chile</figcaption>
+  </figure>
+</Layout>
