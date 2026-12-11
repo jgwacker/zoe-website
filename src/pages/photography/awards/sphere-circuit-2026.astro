@@ -1,0 +1,34 @@
+---
+import Layout from '@layouts/Page.astro';
+import LinkList from '@components/LinkList.astro';
+import { photographyAwards } from '@links/registry';
+import AwardExhibit from '@components/AwardExhibit.astro';
+---
+
+<Layout title="Sphere Circuit 2026">
+  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+
+  <AwardExhibit slot="hero"
+    image="/images/photography_awards/sphere-2026-mysterious-spirits.jpg"
+    alt="Two people in black hooded capes and skull face paint sitting on the grass behind a smoking pot of incense, one holding a small skeleton figure, with a Day of the Dead crowd behind them."
+    title="Mysterious Spirits" year={2026} result="Honorable Mention"
+    place="Mission District, San Francisco"
+    contest="Sphere Circuit 2026, India · Salon 4"
+    division="Photojournalism"
+    recognized="PSA 2026-1382" />
+
+  {/* Draft written for Zoe; she should rewrite it in her own words. */}
+  <p class="intro">
+I entered the Sphere Circuit, a set of four photo salons in India recognized by the Photographic Society of America
+(PSA). Each salon has its own jury of three judges, so every photo is judged four separate times. I entered 19 photos.
+"Mysterious Spirits," from the Día de los Muertos celebration in San Francisco's Mission District, received an
+Honorable Mention in the Photojournalism section of Salon 4, where all three judges gave it their top score. It was my
+first PSA acceptance in Photojournalism.
+  </p>
+
+  <p>
+    See the <a href="https://spherecircuit.co.in/sc1/">circuit website</a>, its
+    <a href="https://spherecircuit.co.in/sc1/index.php/pages/downloads">results page</a>, and the
+    <a href="https://spherecircuit.co.in/sc1/PDF/SPHERE26_AWARDS_S4.pdf">Salon 4 award list</a>.
+  </p>
+</Layout>
