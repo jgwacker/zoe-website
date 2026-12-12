@@ -67,3 +67,11 @@ test('skip link is hidden until focused, then visible and tall enough to tap', a
   assert.equal(focused, 'main');
   await page.close();
 });
+
+test('link previews: no page uses the starter placeholder; award pages preview their photo', () => {
+  const idx = fs.readFileSync('dist/photography/awards/index.html', 'utf8');
+  assert.match(idx, /<meta property="og:image" content="https:\/\/zoewacker\.com\/images\/display\/[^"]+\.jpg"/);
+  assert.doesNotMatch(idx, /blog-placeholder/);
+  const sphere = fs.readFileSync('dist/photography/awards/sphere-circuit-2026/index.html', 'utf8');
+  assert.match(sphere, /<meta property="og:image" content="https:\/\/zoewacker\.com\/images\/photography_awards\/sphere-2026-mysterious-spirits\.jpg"/);
+});

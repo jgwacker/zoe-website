@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { sectionLabel } from '../lib/site-nav.mjs';
 
-const { title = 'Untitled', description = '' } = Astro.props;
+const { title = 'Untitled', description = '', image } = Astro.props;
 const eyebrow = sectionLabel(Astro.url.pathname);
 const hasHero = Astro.slots.has('hero');
 // A sidebar slot that renders to nothing (e.g. a LinkList with no items yet) counts as no sidebar.
@@ -14,7 +14,7 @@ const longTitle = String(title).length > 40;
 ---
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead title={title} description={description} image={image} />
   </head>
   <body>
     <Header />
