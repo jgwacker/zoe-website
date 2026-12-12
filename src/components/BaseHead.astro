@@ -3,7 +3,8 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
-import FallbackImage from '../assets/blog-placeholder-1.jpg';
+import exhibit from '../data/exhibit.json';
+import { displayPath } from '../lib/exhibit.mjs';
 import { SITE_TITLE } from '../consts';
 
 interface Props {
@@ -14,7 +15,8 @@ interface Props {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image = FallbackImage } = Astro.props;
+// Pages that name no image share the homepage's key photo in link previews.
+const { title, description, image = displayPath(exhibit.items[0].image) } = Astro.props;
 // A public path (e.g. a display-size photo) or an imported asset.
 const imageURL = new URL(typeof image === 'string' ? image : image.src, Astro.site);
 ---

@@ -22,7 +22,9 @@ for (const [slug, [lead, result]] of Object.entries(AWARDS)) {
     assert.ok(hero.includes(`/images/photography_awards/${lead}`), 'lead image is in the hero');
     assert.match(hero, new RegExp(`<p[^>]*class="badge"[^>]*>${result}</p>`));
     assert.match(hero, /Zoe Wacker, \d{4}/);
-    const count = html.split(`/images/photography_awards/${lead}"`).length - 1;
+    // Count in the page body only: the head also names the photo as the link-preview image.
+    const body = html.slice(html.indexOf('<body'));
+    const count = body.split(`/images/photography_awards/${lead}"`).length - 1;
     assert.equal(count, 1, `${lead} appears ${count} times`);
   });
 }

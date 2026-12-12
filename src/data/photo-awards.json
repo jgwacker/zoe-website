@@ -35,6 +35,10 @@
     "petange": {
       "href": "/photography/awards/petange-youth-photo-contest-2026",
       "contest": "Pétange International Youth Photo Contest 2026"
+    },
+    "sphere": {
+      "href": "/photography/awards/sphere-circuit-2026",
+      "contest": "Sphere Circuit 2026"
     }
   },
   "photos": {
@@ -178,6 +182,13 @@
         "in": "gppa",
         "result": "Shortlisted",
         "detail": "“Flower Power,” series “Faces of Peace”"
+      }
+    ],
+    "portfolio-98.jpg": [
+      {
+        "in": "sphere",
+        "result": "Honorable Mention",
+        "detail": "“Mysterious Spirits,” Photojournalism, PSA 2026-1382"
       }
     ]
   }

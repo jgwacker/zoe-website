@@ -12,12 +12,14 @@ interface Props {
   recognized?: string;
 }
 const { image, alt, title, year, result, place, contest, division, shown, recognized } = Astro.props;
+// An award (anything beyond a plain acceptance) gets the large treatment.
+const isAward = !/^accepted$/i.test(result.trim());
 const rows = [['Place', place], ['Contest', contest], ['Division', division], ['Shown', shown], ['Recognized by', recognized]].filter(([, v]) => v);
 ---
 <section class="award-exhibit" aria-label={title}>
   <div class="hung"><img src={image} alt={alt} /></div>
-  <aside class="label">
-    <p class="badge">{result}</p>
+  <aside class="label" data-award={isAward ? '' : undefined}>
+    <p class="badge" data-award={isAward ? '' : undefined}>{result}</p>
     <h2>{title}</h2>
     <p class="by">Zoe Wacker, {year}</p>
     {rows.length > 0 && (
@@ -36,6 +38,12 @@ const rows = [['Place', place], ['Contest', contest], ['Division', division], ['
   .label p { margin: 0; }
   .badge { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); }
   .badge::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); flex: none; }
+  /* Awards: the result leads the card, large, on a gold band. */
+  .label[data-award] { border-top: 0; padding-top: 0; overflow: hidden; }
+  .label[data-award] p.badge[data-award] { display: flex; margin: 0 -24px 20px; padding: 20px 24px; gap: 14px; background: linear-gradient(135deg, #FBEFCB, #F3DDA0); border-bottom: 1px solid rgba(142, 98, 16, .35);
+    font-family: var(--serif); font-variation-settings: var(--soft); font-size: 32px; font-weight: 600; line-height: 1.05; letter-spacing: 0; text-transform: none; }
+  .badge[data-award]::before { content: "★"; width: auto; height: auto; border-radius: 0; background: none; font-size: 26px; line-height: 1; color: var(--gold); }
+  .label[data-award] h2 { font-size: 24px; margin-top: 0; }
   .label h2 { font-size: 30px; line-height: 1.1; margin: 14px 0 6px; overflow-wrap: anywhere; color: var(--ink); }
   .by { color: var(--muted); }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--hair); }
@@ -44,5 +52,6 @@ const rows = [['Place', place], ['Contest', contest], ['Division', division], ['
   @media (max-width: 900px) {
     .award-exhibit { grid-template-columns: minmax(0, 1fr); gap: 24px; }
     .label h2 { font-size: 26px; }
+    .label[data-award] h2 { font-size: 22px; }
   }
 </style>
