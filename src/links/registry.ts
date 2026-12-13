@@ -33,6 +33,7 @@ export const photographySections = [
   { href: '/photography/series',    label: 'Series' },
 ];
 export const photographyAwards: LinkItem[] = [
+  { href: '/photography/awards/foto-fantasy-circuit-2026', label: 'Foto Fantasy Circuit 2026', result: 'Accepted', note: 'India · “Two Penguins” · Open Color · FIAP and PSA' },
   { href: '/photography/awards/sphere-circuit-2026', label: 'Sphere Circuit 2026', result: 'Honorable Mention', note: 'India · “Mysterious Spirits” · Photojournalism · PSA' },
   { href: '/photography/awards/crisscross-circuit-2026', label: 'Crisscross Circuit 2026', result: 'Accepted', note: 'India · “Woman in Red” and “Colony Panorama” · PSA' },
   { href: '/photography/awards/campina-2026', label: 'Campina International Exhibition of Photography 2026', result: 'Accepted', note: 'Romania · 3 photos accepted · PSA' },
