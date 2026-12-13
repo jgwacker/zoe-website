@@ -1,0 +1,53 @@
+---
+import Layout from '@layouts/Page.astro';
+import LinkList from '@components/LinkList.astro';
+import { photographyAwards } from '@links/registry';
+import AwardExhibit from '@components/AwardExhibit.astro';
+---
+
+<Layout title="Foto Fantasy Circuit 2026" image="/images/photography_awards/npcfk-shelter-2026.jpg">
+  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+
+  <AwardExhibit slot="hero"
+    image="/images/photography_awards/npcfk-shelter-2026.jpg"
+    alt="Two king penguins standing side by side on golden grass, one flipper overlapping the other."
+    title="Two Penguins" year={2026} result="Accepted"
+    place="Patagonia, Chile"
+    contest="Foto Fantasy Circuit 2026, Jodhpur, India · Salon 1"
+    division="Open Color"
+    recognized="FIAP 2026/411–413 · PSA 2026-1230" />
+
+  {/* Draft written for Zoe; she should rewrite it in her own words. */}
+  <p class="intro">
+I entered the Foto Fantasy Circuit, a set of three photo salons run from Jodhpur, India, and recognized by both FIAP,
+the International Federation of Photographic Art, and the Photographic Society of America (PSA). Each salon has its
+own jury, so every photo is judged three separate times. I entered 16 photos, and "Two Penguins," of two king
+penguins in Patagonia, was accepted in the Open Color section of Salon 1. It is the second FIAP acceptance for this
+photo, after the Pétange youth contest in Luxembourg, and my first in a salon open to all ages.
+  </p>
+
+  <h2>Certificate</h2>
+
+  <div class="certificates">
+    <figure>
+      <img
+        src="/images/photography_awards/foto-fantasy-2026-certificate-two-penguins.jpg"
+        alt="Foto Fantasy Circuit 2026 certificate of acceptance for Two Penguins by Zoe Wacker, Open Color, Salon 1, PSA 2026-1230 and FIAP 2026/411-413."
+        width="800"
+        height="1128"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>Certificate of acceptance · Two Penguins</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    See the <a href="https://oradfame.com/">circuit website</a>.
+  </p>
+</Layout>
+
+<style>
+  .certificates { display: grid; grid-template-columns: minmax(0, 28rem); gap: 2rem; margin: 2.5rem 0; }
+  .certificates figure { margin: 0; }
+</style>
