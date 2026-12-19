@@ -1,12 +1,12 @@
 ---
 import Layout from '@layouts/Page.astro';
 import LinkList from '@components/LinkList.astro';
-import { photographyAwards } from '@links/registry';
+import { photographyAwardsRanked } from '@links/registry';
 import AwardExhibit from '@components/AwardExhibit.astro';
 ---
 
 <Layout title="San Francisco CPS 2026" image="/images/photography_awards/san-francisco-cps-2026-colony-panorama.jpg">
-  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+  <LinkList slot="sidebar" items={photographyAwardsRanked} orientation="vertical" />
 
   <AwardExhibit slot="hero"
     image="/images/photography_awards/san-francisco-cps-2026-colony-panorama.jpg"

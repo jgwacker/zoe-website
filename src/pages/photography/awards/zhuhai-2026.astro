@@ -1,12 +1,12 @@
 ---
 import Layout from '@layouts/Page.astro';
 import LinkList from '@components/LinkList.astro';
-import { photographyAwards } from '@links/registry';
+import { photographyAwardsRanked } from '@links/registry';
 import AwardExhibit from '@components/AwardExhibit.astro';
 ---
 
 <Layout title="Zhuhai International Exhibition of Photography 2026" image="/images/photography_awards/zhuhai-2026-trotting-to-the-pyramids.jpg">
-  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+  <LinkList slot="sidebar" items={photographyAwardsRanked} orientation="vertical" />
 
   <AwardExhibit slot="hero"
     image="/images/photography_awards/zhuhai-2026-trotting-to-the-pyramids.jpg"

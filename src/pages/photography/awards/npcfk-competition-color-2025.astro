@@ -1,12 +1,12 @@
 ---
 import Layout from '@layouts/Page.astro';
 import LinkList from '@components/LinkList.astro';
-import { photographyAwards } from '@links/registry';
+import { photographyAwardsRanked } from '@links/registry';
 import AwardExhibit from '@components/AwardExhibit.astro';
 ---
 
 <Layout title="I Spy Something-“Color”: National Photography Competition for Kids November 2025" image="/images/photography_awards/npcfk-color-2025.png">
-  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+  <LinkList slot="sidebar" items={photographyAwardsRanked} orientation="vertical" />
 
   <AwardExhibit slot="hero"
     image="/images/photography_awards/npcfk-color-2025.png"
