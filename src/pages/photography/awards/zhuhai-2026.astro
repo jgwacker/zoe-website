@@ -1,0 +1,53 @@
+---
+import Layout from '@layouts/Page.astro';
+import LinkList from '@components/LinkList.astro';
+import { photographyAwards } from '@links/registry';
+import AwardExhibit from '@components/AwardExhibit.astro';
+---
+
+<Layout title="Zhuhai International Exhibition of Photography 2026" image="/images/photography_awards/zhuhai-2026-trotting-to-the-pyramids.jpg">
+  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+
+  <AwardExhibit slot="hero"
+    image="/images/photography_awards/zhuhai-2026-trotting-to-the-pyramids.jpg"
+    alt="Black-and-white photo of a horse pulling a cart at a trot past the stone blocks of a pyramid at Giza, the driver in a white robe and cap."
+    title="Trotting to the Pyramids" year={2026} result="Accepted"
+    place="Giza, Egypt"
+    contest="9th Zhuhai International Exhibition of Photography, Zhuhai, China"
+    division="Open Monochrome"
+    recognized="FIAP 2026/474 · PSA 2026-1292" />
+
+  {/* Draft written for Zoe; she should rewrite it in her own words. */}
+  <p class="intro">
+I entered eight photos in the 9th Zhuhai International Exhibition of Photography, a salon run from Zhuhai, China, and
+recognized by both FIAP, the International Federation of Photographic Art, and the Photographic Society of America
+(PSA). The organizers reported nearly 3,150 entries from 50 countries and regions. "Trotting to the Pyramids," a
+black-and-white photo of a horse cart passing a pyramid at Giza, was accepted in the Open Monochrome section. It is my
+first acceptance for a black-and-white photo and my first from a contest in China.
+  </p>
+
+  <h2>Certificate</h2>
+
+  <div class="certificates">
+    <figure>
+      <img
+        src="/images/photography_awards/zhuhai-2026-certificate-trotting-to-the-pyramids.jpg"
+        alt="9th Zhuhai International Exhibition of Photography 2026 certificate of acceptance for Trotting to the Pyramids by Zoe Wacker, USA, Open Mono Section, PSA 2026-1292 and FIAP 2026-474."
+        width="1200"
+        height="869"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>Certificate of acceptance · Trotting to the Pyramids</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    See the <a href="https://www.cphoto.net/article-207608-1.html">award and acceptance lists</a>.
+  </p>
+</Layout>
+
+<style>
+  .certificates { display: grid; grid-template-columns: minmax(0, 40rem); gap: 2rem; margin: 2.5rem 0; }
+  .certificates figure { margin: 0; }
+</style>
