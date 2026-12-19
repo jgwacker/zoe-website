@@ -1,0 +1,53 @@
+---
+import Layout from '@layouts/Page.astro';
+import LinkList from '@components/LinkList.astro';
+import { photographyAwards } from '@links/registry';
+import AwardExhibit from '@components/AwardExhibit.astro';
+---
+
+<Layout title="San Francisco CPS 2026" image="/images/photography_awards/san-francisco-cps-2026-colony-panorama.jpg">
+  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+
+  <AwardExhibit slot="hero"
+    image="/images/photography_awards/san-francisco-cps-2026-colony-panorama.jpg"
+    alt="A colony of king penguins standing in a row among golden grass, with the sea behind them."
+    title="Colony Panorama" year={2026} result="Accepted"
+    place="Tierra del Fuego, Chile"
+    contest="San Francisco CPS 2026, Chinatown Photographic Society, San Francisco, USA"
+    division="Birds"
+    recognized="FIAP 2026/389 · PSA 2026-1210" />
+
+  {/* Draft written for Zoe; she should rewrite it in her own words. */}
+  <p class="intro">
+I entered 22 photos in San Francisco CPS 2026, a salon run by the Chinatown Photographic Society in San Francisco and
+recognized by both FIAP, the International Federation of Photographic Art, and the Photographic Society of America
+(PSA). About 450 photographers from 64 countries took part. "Colony Panorama," of a king penguin colony in Tierra del
+Fuego, was accepted in the Birds section. Three judges each score a photo out of 10, and mine got 17 out of 30, two
+points over the acceptance score. It is my first acceptance from a salon in the United States.
+  </p>
+
+  <h2>Certificate</h2>
+
+  <div class="certificates">
+    <figure>
+      <img
+        src="/images/photography_awards/san-francisco-cps-2026-certificate-colony-panorama.jpg"
+        alt="San Francisco CPS 2026 certificate of acceptance for Colony Panorama (Birds) by Zoe Wacker from USA, PSA 2026-1210, FIAP 2026/389 and PAA 2026-022."
+        width="999"
+        height="1470"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>Certificate of acceptance · Colony Panorama</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    See the <a href="https://sfcps.fotosalons.in/">salon website</a> and the <a href="https://sfcps.fotosalons.in/files/SFCPS2026_Result.pdf">award and acceptance lists</a>.
+  </p>
+</Layout>
+
+<style>
+  .certificates { display: grid; grid-template-columns: minmax(0, 28rem); gap: 2rem; margin: 2.5rem 0; }
+  .certificates figure { margin: 0; }
+</style>

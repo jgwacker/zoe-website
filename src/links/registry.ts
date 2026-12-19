@@ -33,6 +33,7 @@ export const photographySections = [
   { href: '/photography/series',    label: 'Series' },
 ];
 export const photographyAwards: LinkItem[] = [
+  { href: '/photography/awards/san-francisco-cps-2026', label: 'San Francisco CPS 2026', result: 'Accepted', note: 'USA · “Colony Panorama” · Birds · FIAP and PSA' },
   { href: '/photography/awards/zhuhai-2026', label: 'Zhuhai International Exhibition of Photography 2026', result: 'Accepted', note: 'China · “Trotting to the Pyramids” · Open Monochrome · FIAP and PSA' },
   { href: '/photography/awards/foto-fantasy-circuit-2026', label: 'Foto Fantasy Circuit 2026', result: 'Accepted', note: 'India · “Two Penguins” · Open Color · FIAP and PSA' },
   { href: '/photography/awards/sphere-circuit-2026', label: 'Sphere Circuit 2026', result: 'Honorable Mention', note: 'India · “Mysterious Spirits” · Photojournalism · PSA' },
