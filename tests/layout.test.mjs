@@ -20,6 +20,15 @@ test('sidebar is a numbered list with the current page marked', () => {
   assert.equal((list.match(/aria-current="page"/g) || []).length, 1);
 });
 
+test('awards sidebar lists placings and mentions under "Awards" before plain acceptances', () => {
+  const list = readDist(AWARD).match(/<ol[^>]*class="vlist"[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? '';
+  const at = (s) => list.indexOf(s);
+  assert.ok(at('>Awards<') > -1 && at('>Awards<') < at('>Acceptances<'), 'two headed groups, Awards first');
+  assert.ok(at('sphere-circuit-2026') < at('>Acceptances<'), 'an honorable mention is among the awards');
+  assert.ok(at('peninsula-photo-competition-2025') < at('>Acceptances<'), 'the oldest award still comes before the acceptances');
+  assert.ok(at('san-francisco-cps-2026') > at('>Acceptances<'), 'the newest acceptance comes after them');
+});
+
 test('footer reads "Menlo Park, California · © <year>" under a decorative outlined name', () => {
   const html = readDist('/about/');
   assert.match(html, /<div[^>]*class="big script"[^>]*aria-hidden="true"[^>]*>Zoe Wacker<\/div>/);

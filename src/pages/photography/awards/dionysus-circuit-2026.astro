@@ -1,0 +1,90 @@
+---
+import Layout from '@layouts/Page.astro';
+import LinkList from '@components/LinkList.astro';
+import { photographyAwardsRanked } from '@links/registry';
+import AwardExhibit from '@components/AwardExhibit.astro';
+---
+
+<Layout title="Dionysus Circuit 2026" image="/images/photography_awards/cinderello.jpg">
+  <LinkList slot="sidebar" items={photographyAwardsRanked} orientation="vertical" />
+
+  <AwardExhibit slot="hero"
+    image="/images/photography_awards/cinderello.jpg"
+    alt="A caretaker sweeping red patterned carpets in the stone courtyard of the Mosque–Madrasa of Sultan Hasan, with lamps hanging overhead."
+    title="Cinderello" year={2026} result="Accepted"
+    place="Mosque–Madrasa of Sultan Hasan, Cairo, Egypt"
+    contest="Dionysus Circuit 2026, India · Salons 1 and 5"
+    division="Open Color"
+    recognized="PSA 2026-1385" />
+
+  {/* Draft written for Zoe; she should rewrite it in her own words. */}
+  <p class="intro">
+I entered the Dionysus Circuit, a set of six photo salons in India recognized by the Photographic Society of America
+(PSA). Each salon has its own jury, so every photo is judged six separate times. I entered 16 photos and got three
+acceptances. "Cinderello," of a caretaker sweeping the carpets at the Mosque–Madrasa of Sultan Hasan in Cairo, was
+accepted in the Open Color section of Salons 1 and 5, its first acceptances in a salon. "Woman in Red," from the Día
+de los Muertos procession in San Francisco's Mission District, was accepted in the Photo Travel section of Salon 2.
+  </p>
+
+  <figure class="photo">
+    <img
+      src="/images/photography_awards/crisscross-2026-woman-in-red.jpg"
+      alt="A woman in Day of the Dead calavera face paint and a crown of red roses, dressed in red and holding a red fan at night."
+      width="964"
+      height="1600"
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption>Woman in Red · Mission District, San Francisco · Photo Travel, Salon 2</figcaption>
+  </figure>
+
+  <h2>Certificates</h2>
+
+  <div class="certificates">
+    <figure>
+      <img
+        src="/images/photography_awards/dionysus-2026-certificate-cinderello-salon-1.jpg"
+        alt="Dionysus Circuit 2026 certificate of acceptance for Cinderello by Zoe Wacker, Open Color, Salon 1, PSA 2026-1385."
+        width="800"
+        height="1131"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>Certificate of acceptance · Cinderello · Salon 1</figcaption>
+    </figure>
+    <figure>
+      <img
+        src="/images/photography_awards/dionysus-2026-certificate-cinderello-salon-5.jpg"
+        alt="Dionysus Circuit 2026 certificate of acceptance for Cinderello by Zoe Wacker, Open Color, Salon 5, PSA 2026-1385."
+        width="800"
+        height="1131"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>Certificate of acceptance · Cinderello · Salon 5</figcaption>
+    </figure>
+    <figure>
+      <img
+        src="/images/photography_awards/dionysus-2026-certificate-woman-in-red.jpg"
+        alt="Dionysus Circuit 2026 certificate of acceptance for Woman in Red by Zoe Wacker, Photo Travel World in Focus, Salon 2, PSA 2026-1385."
+        width="800"
+        height="1131"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>Certificate of acceptance · Woman in Red · Salon 2</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    See the <a href="https://dionysus.canvasfoto.in/">circuit website</a>.
+  </p>
+</Layout>
+
+<style>
+  .certificates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin: 2.5rem 0; }
+  .certificates figure { margin: 0; }
+  @media (max-width: 560px) {
+    .certificates { grid-template-columns: 1fr; }
+  }
+</style>

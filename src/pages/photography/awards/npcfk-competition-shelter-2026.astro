@@ -1,12 +1,12 @@
 ---
 import Layout from '@layouts/Page.astro';
 import LinkList from '@components/LinkList.astro';
-import { photographyAwards } from '@links/registry';
+import { photographyAwardsRanked } from '@links/registry';
 import AwardExhibit from '@components/AwardExhibit.astro';
 ---
 
 <Layout title="The Shelter: National Photography Competition for Kids June 2026" image="/images/photography_awards/npcfk-shelter-2026.jpg">
-  <LinkList slot="sidebar" items={photographyAwards} orientation="vertical" />
+  <LinkList slot="sidebar" items={photographyAwardsRanked} orientation="vertical" />
 
   <AwardExhibit slot="hero"
     image="/images/photography_awards/npcfk-shelter-2026.jpg"

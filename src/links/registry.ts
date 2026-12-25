@@ -1,4 +1,4 @@
-export type LinkItem = { href: string; label: string; result?: string; note?: string; image?: string; featured?: boolean; desc?: string };
+export type LinkItem = { href: string; label: string; result?: string; note?: string; image?: string; featured?: boolean; desc?: string; group?: string };
 
 // Top-level sections (optional, if you want to reuse elsewhere)
 export const sections = [
@@ -33,6 +33,7 @@ export const photographySections = [
   { href: '/photography/series',    label: 'Series' },
 ];
 export const photographyAwards: LinkItem[] = [
+  { href: '/photography/awards/dionysus-circuit-2026', label: 'Dionysus Circuit 2026', result: 'Accepted', note: 'India · “Cinderello” and “Woman in Red” · PSA' },
   { href: '/photography/awards/san-francisco-cps-2026', label: 'San Francisco CPS 2026', result: 'Accepted', note: 'USA · “Colony Panorama” · Birds · FIAP and PSA' },
   { href: '/photography/awards/zhuhai-2026', label: 'Zhuhai International Exhibition of Photography 2026', result: 'Accepted', note: 'China · “Trotting to the Pyramids” · Open Monochrome · FIAP and PSA' },
   { href: '/photography/awards/foto-fantasy-circuit-2026', label: 'Foto Fantasy Circuit 2026', result: 'Accepted', note: 'India · “Two Penguins” · Open Color · FIAP and PSA' },
@@ -48,6 +49,11 @@ export const photographyAwards: LinkItem[] = [
   { href: '/photography/awards/tpoy-competition-2025', label: 'Travel Photographer of the Year Competition 2025', result: 'Runner-Up', note: 'Young TPOTY (14 & under) · Places collection' },
   { href: '/photography/awards/npcfk-competition-color-2025', label: 'I Spy Something-“Color”: National Photography Competition for Kids November 2025', result: 'Notable Entry', note: 'Rising Photographers (ages 12–14)' },
   { href: '/photography/awards/peninsula-photo-competition-2025', label: 'Peninsula Photo Competition 2025', result: 'Honorable Mention', note: 'Youth “Moments” · “Cinderello”', image: '/images/photography_awards/cinderello.jpg' },
+];
+/** The awards list for the Awards pages: placings and mentions first, then plain acceptances; each group newest-first. */
+export const photographyAwardsRanked: LinkItem[] = [
+  ...photographyAwards.filter((a) => a.result !== 'Accepted').map((a) => ({ ...a, group: 'Awards' })),
+  ...photographyAwards.filter((a) => a.result === 'Accepted').map((a) => ({ ...a, group: 'Acceptances' })),
 ];
 
 // Music

@@ -7,11 +7,14 @@ const num = (i) => String(i + 1).padStart(2, '0');
 {items.length === 0 ? null : orientation === 'vertical' ? (
   <ol class="vlist" role="list">
     {items.map((it, i) => (
-      <li>
-        <a href={it.href} aria-current={norm(it.href) === here ? 'page' : undefined}>
-          <span class="n">{num(i)}</span><span class="t">{it.label}</span>
-        </a>
-      </li>
+      <>
+        {it.group && it.group !== items[i - 1]?.group && <li class="group">{it.group}</li>}
+        <li>
+          <a href={it.href} aria-current={norm(it.href) === here ? 'page' : undefined}>
+            <span class="n">{num(i)}</span><span class="t">{it.label}</span>
+          </a>
+        </li>
+      </>
     ))}
   </ol>
 ) : (
@@ -27,6 +30,8 @@ const num = (i) => String(i + 1).padStart(2, '0');
 
 <style>
   .vlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+  .vlist .group { padding: 22px 4px 8px; border-bottom: 1px solid var(--hair); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--rose-text); }
+  .vlist .group:first-child { padding-top: 12px; }
   .vlist a {
     display: grid;
     grid-template-columns: 34px minmax(0, 1fr);
