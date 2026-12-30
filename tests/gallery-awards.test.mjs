@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { readDist } from './helpers.mjs';
+import { GROUPS, galleryRows } from '../src/lib/gallery.mjs';
 
 // Gallery photos that placed in contests, and the award page each one links to.
 const AWARDED = {
@@ -57,14 +58,52 @@ test('gallery: new high-res photos are web-sized (≤ 4000 px, ≤ 5 MB)', () =>
   }
 });
 
-test('gallery: the 47 Pixieset photos (80–126) are in the gallery with a date and place', () => {
-  const items = galleryItems();
-  const csv = fs.readFileSync('data/photography-masonry.csv', 'utf8');
-  for (let n = 80; n <= 126; n++) {
-    assert.ok(items[`portfolio-${n}.jpg`], `portfolio-${n}.jpg is in the gallery`);
-    assert.match(csv, new RegExp(`portfolio-${n}\\.jpg,[^\\n]*,(January|February|March|April|May|June|July|August|September|October|November|December) 20\\d\\d,("[^"]+"|[^,\\r\\n]+)\\r?$`, 'm'), `portfolio-${n} has a date and place`);
+test('gallery: every photo has a group, a date and a place, and its image and thumbnail exist', () => {
+  const rows = galleryRows();
+  const keys = GROUPS.map((g) => g.key);
+  assert.deepEqual(keys, ['people', 'animals', 'landscapes', 'architecture', 'street']);
+  assert.ok(rows.length > 100, `${rows.length} photos in the gallery`);
+  assert.equal(new Set(rows.map((r) => r.n)).size, rows.length, 'no photo is listed twice');
+  for (const r of rows) {
+    assert.ok(keys.includes(r.group), `portfolio-${r.n} has a group (got "${r.group}")`);
+    assert.match(r.date, /^(January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d$/, `portfolio-${r.n} has a date`);
+    assert.ok(r.location, `portfolio-${r.n} has a place`);
+    assert.ok(fs.existsSync(`public/images/portfolio/portfolio-${r.n}.jpg`), `portfolio-${r.n}.jpg exists`);
+    assert.ok(fs.existsSync(`public/images/portfolio/thumbs/portfolio-${r.n}.jpg`), `portfolio-${r.n}.jpg has a thumbnail`);
   }
-  assert.doesNotMatch(csv, /Valpairso/);
+  assert.doesNotMatch(fs.readFileSync('data/photography-masonry.csv', 'utf8'), /Valpairso/);
+});
+
+test('gallery: photos sit under their group heading, in the order of the list, with a jump link to each group', () => {
+  const html = readDist('/photography/masonry/');
+  const rows = galleryRows();
+  const sections = [...html.matchAll(/<section[^>]*class="group"[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  assert.deepEqual(sections.map((m) => m[1]), GROUPS.map((g) => g.key), 'five group sections, in order');
+  for (const [, key, body] of sections) {
+    const g = GROUPS.find((x) => x.key === key);
+    assert.match(body, new RegExp(`<h2[^>]*>\\s*${g.label}\\s*</h2>`), `${key} has its heading`);
+    const shown = [...body.matchAll(/<figure[^>]*class="masonry-item"[^>]*>[\s\S]*?\/images\/portfolio\/portfolio-(\d+)\.jpg"/g)].map((m) => m[1]);
+    assert.deepEqual(shown, rows.filter((r) => r.group === key).map((r) => r.n), `${key} photos`);
+    assert.match(html, new RegExp(`<a href="#${key}"[^>]*>`), `jump link to ${key}`);
+  }
+});
+
+test('gallery: the Morocco photos (127–161) are in, dated December 2026 and web-sized (≤ 5 MB)', () => {
+  const rows = galleryRows();
+  for (let n = 127; n <= 161; n++) {
+    const r = rows.find((x) => x.n === String(n));
+    assert.ok(r, `portfolio-${n}.jpg is in the gallery`);
+    assert.equal(r.date, 'December 2026');
+    assert.ok(fs.statSync(`public/images/portfolio/portfolio-${n}.jpg`).size <= 5 * 1024 * 1024, `portfolio-${n}.jpg is at most 5 MB`);
+    assert.match(r.location, /Morocco$/);
+  }
+});
+
+test('gallery: every series photo is in the gallery list, which is where series pages get their captions', () => {
+  const inGallery = new Set(galleryRows().map((r) => r.n));
+  for (const s of JSON.parse(fs.readFileSync('src/data/series.json', 'utf8'))) {
+    for (const n of s.photos) assert.ok(inGallery.has(String(n)), `${s.slug}: photo ${n}`);
+  }
 });
 
 test('gallery: every full-size portfolio image is web-sized (long edge ≤ 4000 px)', async () => {

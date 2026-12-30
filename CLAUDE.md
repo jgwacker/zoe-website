@@ -61,6 +61,10 @@ Static images go in `public/images/` organized by section:
 
 Reference images in pages as `/images/section/filename.jpg`.
 
+### Gallery
+
+The gallery (`/photography/masonry`) shows the photos listed in `data/photography-masonry.csv`. The `group` column (`people`, `animals`, `landscapes`, `architecture` or `street`; labels and order are in `src/lib/gallery.mjs`) puts each photo in a section, and the order of the rows is the order on the page. Series pages take their captions from the same file, so a photo in a series has to stay in it. After adding images to `public/images/portfolio/`, run `npm run thumbnails`.
+
 ### Layouts
 
 - `Page.astro` - Standard layout: dark poster title band (section kicker + neon title), optional full-width `hero` slot, then sidebar set list + content (collapses on mobile)

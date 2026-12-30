@@ -2,108 +2,15 @@
 import Layout   from '@layouts/Page.astro';
 import LinkList from '@components/LinkList.astro';
 import { photographySections } from '@links/registry';
-import fs from 'node:fs';
 import photoAwards from '/src/data/photo-awards.json';
+import { GROUPS, galleryRows } from '/src/lib/gallery.mjs';
 
-/**
- * Minimal CSV parser that supports:
- * - Commas inside double-quoted fields
- * - Escaped quotes as "" inside quoted fields
- * - Newlines within quoted fields
- * It’s intentionally lightweight to avoid adding a dependency.
- */
-function parseCSV(input: string) {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = '';
-  let i = 0;
-  const n = input.length;
-  let inQuotes = false;
-
-  while (i < n) {
-    const ch = input[i];
-
-    if (inQuotes) {
-      if (ch === '"') {
-        const next = input[i + 1];
-        if (next === '"') {
-          field += '"';
-          i += 2;
-          continue;
-        } else {
-          inQuotes = false;
-          i += 1;
-          continue;
-        }
-      } else {
-        field += ch;
-        i += 1;
-        continue;
-      }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-        i += 1;
-        continue;
-      }
-      if (ch === ',') {
-        row.push(field);
-        field = '';
-        i += 1;
-        continue;
-      }
-      if (ch === '\n') {
-        row.push(field);
-        rows.push(row);
-        row = [];
-        field = '';
-        i += 1;
-        continue;
-      }
-      if (ch === '\r') { // handle CRLF
-        i += 1;
-        continue;
-      }
-      field += ch;
-      i += 1;
-    }
-  }
-  // push final field/row
-  row.push(field);
-  rows.push(row);
-
-  // trim trailing empty line (common if file ends with newline)
-  if (rows.length && rows[rows.length - 1].length === 1 && rows[rows.length - 1][0] === '') {
-    rows.pop();
-  }
-  return rows;
-}
-
-// Load CSV at build time
-const csvRaw = fs.readFileSync(new URL('../../../data/photography-masonry.csv', import.meta.url), 'utf-8');
-const table = parseCSV(csvRaw);
-
-// Expect header: filename,title,description,date,location
-const [header, ...data] = table;
-const idx = Object.fromEntries(header.map((h, i) => [h.trim().toLowerCase(), i]));
-
-type PhotoRow = {
-  filename: string;
-  title?: string;
-  description?: string;
-  date?: string;
-  location?: string;
-};
-
-const photos: PhotoRow[] = data
-  .filter(r => r && r.length > 0 && r[idx.filename]?.trim())
-  .map(r => ({
-    filename: r[idx.filename]?.trim(),
-    title: r[idx.title]?.trim() || '',
-    description: r[idx.description]?.trim() || '',
-    date: r[idx.date]?.trim() || '',
-    location: r[idx.location]?.trim() || '',
-  }));
+// data/photography-masonry.csv: filename,title,description,date,location,group.
+// Each photo shows under its group, in the order of the file.
+const photos = galleryRows();
+const groups = GROUPS
+  .map((g) => ({ ...g, photos: photos.filter((p) => p.group === g.key) }))
+  .filter((g) => g.photos.length > 0);
 ---
 
 <Layout title="Photo Gallery">
@@ -113,44 +20,79 @@ const photos: PhotoRow[] = data
   Gallery of photos.
   </p>
 
-  <section class="masonry" aria-label="Masonry photo gallery">
-    {photos.map(({ filename, title, description, date, location }) => {
-      const fullSrc = `/images/${filename}`;
-      // Use thumbnail if available (for portfolio images)
-      const thumbSrc = filename.startsWith('portfolio/')
-        ? `/images/portfolio/thumbs/${filename.replace('portfolio/', '')}`
-        : fullSrc;
-      const alt = title || description || `${filename}`;
-      const hasMeta = Boolean(date || location);
-      const awards = (photoAwards.photos[filename.replace('portfolio/', '') as keyof typeof photoAwards.photos] ?? [])
-        .map((a) => ({ ...a, ...photoAwards.contests[a.in as keyof typeof photoAwards.contests] }));
-      return (
-        <figure class="masonry-item">
-          <a href={fullSrc} target="_blank" rel="noopener">
-            <img src={thumbSrc} alt={alt} loading="lazy" decoding="async" />
-          </a>
-          {(title || description || hasMeta || awards.length > 0) && (
-            <figcaption>
-              {title && <strong class="title">{title}</strong>}
-              {description && <div class="desc">{description}</div>}
-              {hasMeta && <div class="meta">
-                {date}{date && location ? ' — ' : ''}{location}
-              </div>}
-              {awards.map((a) => (
-                <div class="award"><a href={a.href}><span class="result">{a.result}</span> · {a.contest} · {a.detail}</a></div>
-              ))}
-            </figcaption>
-          )}
-        </figure>
-      );
-    })}
-  </section>
+  <nav class="group-nav" aria-label="Photo groups">
+    {groups.map((g) => (
+      <a href={`#${g.key}`}>{g.label} <span class="count">{g.photos.length}</span></a>
+    ))}
+  </nav>
+
+  {groups.map((g) => (
+    <section class="group" id={g.key} aria-labelledby={`${g.key}-heading`}>
+      <h2 id={`${g.key}-heading`}>{g.label}</h2>
+      <div class="masonry">
+        {g.photos.map(({ filename, title, description, date, location }) => {
+          const fullSrc = `/images/${filename}`;
+          // Use thumbnail if available (for portfolio images)
+          const thumbSrc = filename.startsWith('portfolio/')
+            ? `/images/portfolio/thumbs/${filename.replace('portfolio/', '')}`
+            : fullSrc;
+          const alt = title || description || `${g.label}: photo from ${location}`;
+          const hasMeta = Boolean(date || location);
+          const awards = (photoAwards.photos[filename.replace('portfolio/', '') as keyof typeof photoAwards.photos] ?? [])
+            .map((a) => ({ ...a, ...photoAwards.contests[a.in as keyof typeof photoAwards.contests] }));
+          return (
+            <figure class="masonry-item">
+              <a href={fullSrc} target="_blank" rel="noopener">
+                <img src={thumbSrc} alt={alt} loading="lazy" decoding="async" />
+              </a>
+              {(title || description || hasMeta || awards.length > 0) && (
+                <figcaption>
+                  {title && <strong class="title">{title}</strong>}
+                  {description && <div class="desc">{description}</div>}
+                  {hasMeta && <div class="meta">
+                    {date}{date && location ? ' — ' : ''}{location}
+                  </div>}
+                  {awards.map((a) => (
+                    <div class="award"><a href={a.href}><span class="result">{a.result}</span> · {a.contest} · {a.detail}</a></div>
+                  ))}
+                </figcaption>
+              )}
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  ))}
 
   <style>
     .intro {
       margin: 0 0 1rem 0;
       line-height: 1.6;
     }
+
+    /* Jump links to each group */
+    .group-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 0.5rem 0;
+    }
+    .group-nav a {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.3;
+      padding: 0.45rem 0.8rem;
+      border: 1px solid var(--hair);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .group-nav a:hover { border-color: var(--deep-rose); color: var(--deep-rose); }
+    .group-nav .count { color: var(--muted); }
+
+    .group { scroll-margin-top: 1rem; }
+    .group h2 { margin-bottom: 1rem; }
 
     /* Masonry via CSS columns (no JS) */
     .masonry {
