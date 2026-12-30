@@ -4,20 +4,21 @@ import LinkList from '@components/LinkList.astro';
 import GalleryNav from '@components/GalleryNav.astro';
 import { photographySections } from '@links/registry';
 import { galleryGroups } from '/src/lib/gallery.mjs';
+import sharp from 'sharp';
 
-// One page per gallery group. Photos come from data/photography-masonry.csv (the `group` column), with
-// contest results from src/data/photo-awards.json: awards first, then acceptances, then everything else.
+// One page per gallery group. Photos come from data/photography-masonry.csv (the `group` column), ordered
+// by galleryGroups(): awards first, then acceptances, then everything else, in one wall with no headings.
 export function getStaticPaths() {
   const groups = galleryGroups();
   return groups.map((group) => ({ params: { group: group.key }, props: { group, groups } }));
 }
 const { group, groups } = Astro.props;
 
-// When a group has only a few award and acceptance photos (four or fewer in all), the two blocks share a row
-// instead of each taking a row with one or two photos in it.
-const [b0, b1, ...others] = group.blocks;
-const pair = b0?.key === 'awards' && b1?.key === 'acceptances' && b0.photos.length + b1.photos.length <= 4;
-const rows = pair ? [[b0, b1], ...others.map((b) => [b])] : group.blocks.map((b) => [b]);
+// Thumbnail sizes, so each photo's space is known before it loads (the layout script below measures heights).
+const size = Object.fromEntries(await Promise.all(group.photos.map(async ({ n }) => {
+  const { width, height } = await sharp(`public/images/portfolio/thumbs/portfolio-${n}.jpg`).metadata();
+  return [n, { width, height }];
+})));
 ---
 
 <Layout title={group.label} description={`${group.label}: ${group.photos.length} photos from Zoe Wacker's gallery.`}>
@@ -25,75 +26,79 @@ const rows = pair ? [[b0, b1], ...others.map((b) => [b])] : group.blocks.map((b)
 
   <GalleryNav groups={groups} current={group.key} />
 
-  {rows.map((row) => (
-    <div class:list={['row', { pair: row.length > 1 }]}>
-    {row.map((block) => (
-    <section class="block" style={`--n: ${block.photos.length}`}>
-      <h2>{block.label}</h2>
-      <div class="masonry">
-        {block.photos.map(({ filename, title, description, date, location, awards }) => {
-          const fullSrc = `/images/${filename}`;
-          const thumbSrc = `/images/portfolio/thumbs/${filename.replace('portfolio/', '')}`;
-          const alt = title || description || `${group.label}: photo from ${location}`;
-          const hasMeta = Boolean(date || location);
-          return (
-            <figure class="masonry-item">
-              <a href={fullSrc} target="_blank" rel="noopener">
-                <img src={thumbSrc} alt={alt} loading="lazy" decoding="async" />
-              </a>
-              {(title || description || hasMeta || awards.length > 0) && (
-                <figcaption>
-                  {title && <strong class="title">{title}</strong>}
-                  {description && <div class="desc">{description}</div>}
-                  {hasMeta && <div class="meta">
-                    {date}{date && location ? ' — ' : ''}{location}
-                  </div>}
-                  {awards.map((a) => (
-                    <div class="award"><a href={a.href}><span class="result">{a.result}</span> · {a.contest} · {a.detail}</a></div>
-                  ))}
-                </figcaption>
-              )}
-            </figure>
-          );
-        })}
-      </div>
-    </section>
-    ))}
-    </div>
-  ))}
+  <div class="masonry">
+    {group.photos.map(({ n, filename, title, description, date, location, awards }) => {
+      const fullSrc = `/images/${filename}`;
+      const thumbSrc = `/images/portfolio/thumbs/${filename.replace('portfolio/', '')}`;
+      const alt = title || description || `${group.label}: photo from ${location}`;
+      const hasMeta = Boolean(date || location);
+      return (
+        <figure class="masonry-item">
+          <a href={fullSrc} target="_blank" rel="noopener">
+            <img src={thumbSrc} alt={alt} width={size[n].width} height={size[n].height} loading="lazy" decoding="async" />
+          </a>
+          {(title || description || hasMeta || awards.length > 0) && (
+            <figcaption>
+              {title && <strong class="title">{title}</strong>}
+              {description && <div class="desc">{description}</div>}
+              {hasMeta && <div class="meta">
+                {date}{date && location ? ' — ' : ''}{location}
+              </div>}
+              {awards.map((a) => (
+                <div class="award"><a href={a.href}><span class="result">{a.result}</span> · {a.contest} · {a.detail}</a></div>
+              ))}
+            </figcaption>
+          )}
+        </figure>
+      );
+    })}
+  </div>
+
+  <script>
+    // CSS columns fill top to bottom, which would run the first photos (the award winners) down the left
+    // column. This deals the photos into columns left to right instead, each into the shortest column so far,
+    // so the first ones run across the top. Without JavaScript the CSS-columns wall still shows every photo.
+    function layout(wall: HTMLElement) {
+      const count = parseInt(getComputedStyle(wall).getPropertyValue('--cols'), 10) || 1;
+      if (Number(wall.dataset.cols) === count) return;
+      const items = [...wall.querySelectorAll<HTMLElement>('.masonry-item')];
+      items.forEach((item, i) => { item.dataset.i ??= String(i); });
+      items.sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
+      const columns = Array.from({ length: count }, () => {
+        const column = document.createElement('div');
+        column.className = 'col';
+        return column;
+      });
+      wall.classList.add('dealt');
+      wall.replaceChildren(...columns);
+      for (const item of items) {
+        let shortest = columns[0];
+        for (const column of columns) if (column.offsetHeight < shortest.offsetHeight) shortest = column;
+        shortest.append(item);
+      }
+      wall.dataset.cols = String(count);
+    }
+    const walls = [...document.querySelectorAll<HTMLElement>('.masonry')];
+    const run = () => walls.forEach(layout);
+    run();
+    window.addEventListener('resize', run);
+  </script>
 
   <style>
-    /* Block headings (Awards, Acceptances, More photos): small mono labels, not full section titles */
-    .block h2 {
-      margin: 2.5rem 0 1rem;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--rose-text);
-    }
-
-    /* A short Awards block and a short Acceptances block sit side by side on wide screens, each as wide as its photos */
-    @media (min-width: 900px) {
-      .row { --cols: 3; }
-      .row.pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 1rem; }
-      .pair .block {
-        width: calc((100% - (var(--cols) - 1) * 1rem) / var(--cols) * var(--n) + (var(--n) - 1) * 1rem);
-        max-width: 100%;
-      }
-      .pair .masonry { column-count: var(--n); }
-    }
-    @media (min-width: 1200px) { .row { --cols: 4; } }
-
-    /* Masonry via CSS columns (no JS) */
+    /* The wall. --cols is the column count; the script above reads it. */
     .masonry {
+      --cols: 1;
+      margin-top: 2rem;
       column-gap: 1rem;
-      column-count: 1;
+      column-count: var(--cols);
     }
-    @media (min-width: 560px) { .masonry { column-count: 2; } }
-    @media (min-width: 900px) { .masonry { column-count: 3; } }
-    @media (min-width: 1200px) { .masonry { column-count: 4; } }
+    @media (min-width: 560px) { .masonry { --cols: 2; } }
+    @media (min-width: 900px) { .masonry { --cols: 3; } }
+    @media (min-width: 1200px) { .masonry { --cols: 4; } }
+
+    /* Once the script has dealt the photos into columns */
+    .masonry.dealt { column-count: auto; display: flex; align-items: flex-start; gap: 1rem; }
+    .masonry.dealt > :global(.col) { flex: 1 1 0; min-width: 0; }
 
     .masonry-item {
       break-inside: avoid;

@@ -43,17 +43,10 @@ export function galleryInfo(file = 'data/photography-masonry.csv') {
   return out;
 }
 
-/** The blocks on a group page, in order: photos with an award, photos with only acceptances, the rest. */
-export const BLOCKS = [
-  { key: 'awards', label: 'Awards' },
-  { key: 'acceptances', label: 'Acceptances' },
-  { key: 'more', label: 'More photos' },
-];
-
 /**
  * The gallery's groups with their photos. Each photo carries its contest results (`awards`, awards before
  * acceptances) and a `tier`: 0 = has an award (any result but "Accepted"), 1 = accepted only, 2 = no result.
- * Photos are ordered by tier, then by their order in the CSV. `blocks` holds the non-empty tiers.
+ * Photos are ordered by tier, then by their order in the CSV.
  */
 export function galleryGroups(file = 'data/photography-masonry.csv', awardsFile = 'src/data/photo-awards.json') {
   const data = JSON.parse(fs.readFileSync(awardsFile, 'utf8'));
@@ -68,8 +61,7 @@ export function galleryGroups(file = 'data/photography-masonry.csv', awardsFile 
   return GROUPS
     .map((g) => {
       const photos = rows.filter((r) => r.group === g.key).sort((a, b) => a.tier - b.tier);
-      const blocks = BLOCKS.map((b, i) => ({ ...b, photos: photos.filter((p) => p.tier === i) })).filter((b) => b.photos.length > 0);
-      return { ...g, href: `/photography/masonry/${g.key}/`, photos, blocks };
+      return { ...g, href: `/photography/masonry/${g.key}/`, photos };
     })
     .filter((g) => g.photos.length > 0);
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { readDist } from './helpers.mjs';
+import { readDist, serveDist, launch } from './helpers.mjs';
 import { GROUPS, galleryRows } from '../src/lib/gallery.mjs';
 
 // Gallery photos with a contest result (award or salon acceptance), and the award page each one links to.
@@ -88,10 +88,9 @@ function tiers() {
   };
 }
 
-test('gallery: each group has its own page, with awards first, then acceptances, then the rest', () => {
+test('gallery: each group has its own page, as one wall: awards first, then acceptances, then the rest', () => {
   const rows = galleryRows();
   const tier = tiers();
-  const BLOCKS = ['Awards', 'Acceptances', 'More photos'];
   for (const g of GROUPS) {
     const html = readDist(`/photography/masonry/${g.key}/`);
     assert.match(html, new RegExp(`<h1[^>]*>\\s*${g.label}\\s*</h1>`), `${g.key} page title`);
@@ -99,18 +98,37 @@ test('gallery: each group has its own page, with awards first, then acceptances,
     const expected = [0, 1, 2].flatMap((t) => mine.filter((r) => tier(r.n) === t).map((r) => r.n));
     const shown = [...html.matchAll(/<figure[^>]*class="masonry-item"[^>]*>[\s\S]*?\/images\/portfolio\/portfolio-(\d+)\.jpg"/g)].map((m) => m[1]);
     assert.deepEqual(shown, expected, `${g.key}: order of photos`);
-    const blocks = [...html.matchAll(/<section[^>]*class="block"[^>]*>\s*<h2[^>]*>([^<]+)<\/h2>([\s\S]*?)<\/section>/g)];
-    const want = [0, 1, 2].filter((t) => mine.some((r) => tier(r.n) === t));
-    assert.deepEqual(blocks.map((b) => b[1].trim()), want.map((t) => BLOCKS[t]), `${g.key}: block headings`);
-    blocks.forEach((b, i) => {
-      const inBlock = [...b[2].matchAll(/\/images\/portfolio\/portfolio-(\d+)\.jpg"/g)].map((m) => m[1]);
-      assert.deepEqual(inBlock, mine.filter((r) => tier(r.n) === want[i]).map((r) => r.n), `${g.key}: photos under ${b[1].trim()}`);
-    });
+    assert.equal((html.match(/<div[^>]*class="masonry"/g) || []).length, 1, `${g.key}: one wall, not separate blocks`);
+    assert.doesNotMatch(html, /<h2[^>]*>\s*(Awards|Acceptances|More photos)\s*<\/h2>/, `${g.key}: no block headings`);
+    for (const [img] of html.matchAll(/<img[^>]*\/images\/portfolio\/thumbs\/[^>]*>/g)) {
+      assert.match(img, /\bwidth="\d+"/, `${g.key}: thumbnails carry their width`);
+      assert.match(img, /\bheight="\d+"/, `${g.key}: thumbnails carry their height`);
+    }
     for (const other of GROUPS) {
       const link = html.match(new RegExp(`<a href="/photography/masonry/${other.key}/"[^>]*>`));
       assert.ok(link, `${g.key} page links to ${other.key}`);
       assert.equal(/aria-current="page"/.test(link[0]), other.key === g.key, `${g.key} page marks only itself current (${other.key})`);
     }
+  }
+});
+
+test('gallery: on screen the first photos run across the top row, not down the first column', async (t) => {
+  const srv = await serveDist();
+  const browser = await launch();
+  t.after(async () => { await browser.close(); await srv.close(); });
+  for (const [width, cols] of [[1440, 4], [1000, 3], [700, 2]]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    await page.goto(srv.url + '/photography/masonry/people/', { waitUntil: 'load' });
+    const order = [...readDist('/photography/masonry/people/').matchAll(/class="masonry-item"[^>]*>[\s\S]*?\/images\/portfolio\/(portfolio-\d+\.jpg)"/g)].map((m) => m[1]);
+    const placed = await page.evaluate(() => [...document.querySelectorAll('.masonry-item')].map((f) => {
+      const r = f.getBoundingClientRect();
+      return { file: f.querySelector('a').getAttribute('href').split('/').pop(), x: Math.round(r.left), y: Math.round(r.top + scrollY) };
+    }));
+    assert.equal(placed.length, order.length, `${width}px: every photo is still on the page`);
+    const top = Math.min(...placed.map((p) => p.y));
+    const topRow = placed.filter((p) => p.y - top < 4).sort((a, b) => a.x - b.x).map((p) => p.file);
+    assert.deepEqual(topRow, order.slice(0, cols), `${width}px: top row, left to right`);
+    await page.close();
   }
 });
 
