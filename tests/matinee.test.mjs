@@ -91,7 +91,7 @@ test('on screen, every visible text run meets WCAG AA against its background', a
   t.after(async () => { await browser.close(); await srv.close(); });
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  for (const route of ['/', '/about/', '/photography/awards/peninsula-photo-competition-2025/', '/travel/trips/egypt-2025/', '/photography/portfolio/', '/photography/masonry/', '/photography/series/', '/photography/series/quiet-geometry/', '/music/', '/academics/']) {
+  for (const route of ['/', '/about/', '/photography/awards/peninsula-photo-competition-2025/', '/travel/trips/egypt-2025/', '/photography/portfolio/', '/photography/masonry/', '/photography/masonry/people/', '/photography/series/', '/photography/series/quiet-geometry/', '/music/', '/academics/']) {
     await page.goto(srv.url + route, { waitUntil: 'load' });
     assert.deepEqual((await page.evaluate(screenContrastProbe)).slice(0, 10), [], route);
   }
@@ -115,7 +115,7 @@ test('linked gallery photos (figure > a > img) get the halo too', async (t) => {
   const browser = await launch();
   t.after(async () => { await browser.close(); await srv.close(); });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  for (const route of ['/photography/masonry/', '/photography/series/quiet-geometry/']) {
+  for (const route of ['/photography/masonry/', '/photography/masonry/people/', '/photography/series/quiet-geometry/']) {
     await page.goto(srv.url + route, { waitUntil: 'load' });
     const shadow = await page.evaluate(() => getComputedStyle(document.querySelector('figure > a > img')).boxShadow);
     assert.notEqual(shadow, 'none', route);

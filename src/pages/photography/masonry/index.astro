@@ -1,0 +1,75 @@
+---
+import Layout   from '@layouts/Page.astro';
+import LinkList from '@components/LinkList.astro';
+import { photographySections } from '@links/registry';
+import { galleryGroups } from '/src/lib/gallery.mjs';
+
+// The gallery's front page: one card per group, linking to that group's page (masonry/[group].astro).
+// The cover is the group's first photo, which is its top award winner when it has one.
+const groups = galleryGroups();
+---
+
+<Layout title="Photo Gallery">
+  <LinkList slot="sidebar" items={photographySections} orientation="vertical" />
+
+  <div class="group-cards">
+    {groups.map((g) => {
+      const cover = g.photos[0];
+      return (
+        <figure class="group-card">
+          <a href={g.href} tabindex="-1" aria-hidden="true">
+            <img src={`/images/portfolio/thumbs/${cover.filename.replace('portfolio/', '')}`} alt="" loading="lazy" decoding="async" />
+          </a>
+          <figcaption>
+            <a class="name" href={g.href}>{g.label}</a>
+            <span class="count">{g.photos.length} photos</span>
+          </figcaption>
+        </figure>
+      );
+    })}
+  </div>
+
+  <style>
+    .group-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 2.25rem 1.5rem;
+    }
+    .group-card { margin: 0; }
+    .group-card > a { display: block; }
+    .group-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+    .group-card figcaption {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      max-width: none;
+      margin-top: 0.9rem;
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .group-card .name {
+      font-family: var(--serif);
+      font-variation-settings: var(--soft);
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .group-card .name:visited { color: var(--ink); }
+    .group-card .name:hover { color: var(--deep-rose); text-decoration: none; }
+    .group-card .count {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+  </style>
+</Layout>

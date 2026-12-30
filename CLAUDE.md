@@ -61,6 +61,15 @@ Static images go in `public/images/` organized by section:
 
 Reference images in pages as `/images/section/filename.jpg`.
 
+### Gallery
+
+The gallery lists its photos in `data/photography-masonry.csv`. `/photography/masonry` is a landing page with one card per group, and each group has its own page at `/photography/masonry/<group>/` (`people`, `animals`, `landscapes`, `architecture`, `street`; labels and order are in `src/lib/gallery.mjs`). The `group` column puts a photo on a page. Each page is one wall with no sub-headings: photos with an award come first, then photos with only acceptances, then the rest, each in the order of the rows. A small script on the page deals the photos into columns left to right, so the first ones run across the top; without JavaScript the wall falls back to CSS columns.
+
+- A photo's contest results come from `src/data/photo-awards.json`. Any result other than `Accepted` counts as an award. When adding an award page, add the photo's result there too, or the gallery won't show it or rank it.
+- A photo that has been entered in a FIAP or PSA salon shows its salon title. If it has gone by another name elsewhere, the salon title wins.
+- Series pages take their captions from the same CSV, so a photo in a series has to stay in it.
+- After adding images to `public/images/portfolio/`, run `npm run thumbnails`.
+
 ### Layouts
 
 - `Page.astro` - Standard layout: dark poster title band (section kicker + neon title), optional full-width `hero` slot, then sidebar set list + content (collapses on mobile)
