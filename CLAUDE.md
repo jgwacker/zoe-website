@@ -63,7 +63,11 @@ Reference images in pages as `/images/section/filename.jpg`.
 
 ### Gallery
 
-The gallery (`/photography/masonry`) shows the photos listed in `data/photography-masonry.csv`. The `group` column (`people`, `animals`, `landscapes`, `architecture` or `street`; labels and order are in `src/lib/gallery.mjs`) puts each photo in a section, and the order of the rows is the order on the page. Series pages take their captions from the same file, so a photo in a series has to stay in it. After adding images to `public/images/portfolio/`, run `npm run thumbnails`.
+The gallery lists its photos in `data/photography-masonry.csv`. `/photography/masonry` is a landing page with one card per group, and each group has its own page at `/photography/masonry/<group>/` (`people`, `animals`, `landscapes`, `architecture`, `street`; labels and order are in `src/lib/gallery.mjs`). The `group` column puts a photo on a page. On each page, photos with an award come first, then photos with only acceptances, then the rest, each in the order of the rows.
+
+- A photo's contest results come from `src/data/photo-awards.json`. Any result other than `Accepted` counts as an award. When adding an award page, add the photo's result there too, or the gallery won't show it or rank it.
+- Series pages take their captions from the same CSV, so a photo in a series has to stay in it.
+- After adding images to `public/images/portfolio/`, run `npm run thumbnails`.
 
 ### Layouts
 

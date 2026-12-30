@@ -39,6 +39,26 @@
     "sphere": {
       "href": "/photography/awards/sphere-circuit-2026",
       "contest": "Sphere Circuit 2026"
+    },
+    "campina": {
+      "href": "/photography/awards/campina-2026",
+      "contest": "Campina International Exhibition of Photography 2026"
+    },
+    "crisscross": {
+      "href": "/photography/awards/crisscross-circuit-2026",
+      "contest": "Crisscross Circuit 2026"
+    },
+    "foto-fantasy": {
+      "href": "/photography/awards/foto-fantasy-circuit-2026",
+      "contest": "Foto Fantasy Circuit 2026"
+    },
+    "zhuhai": {
+      "href": "/photography/awards/zhuhai-2026",
+      "contest": "Zhuhai International Exhibition of Photography 2026"
+    },
+    "sf-cps": {
+      "href": "/photography/awards/san-francisco-cps-2026",
+      "contest": "San Francisco CPS 2026"
     }
   },
   "photos": {
@@ -47,6 +67,11 @@
         "in": "tpoty",
         "result": "Runner-Up",
         "detail": "Places collection"
+      },
+      {
+        "in": "campina",
+        "result": "Accepted",
+        "detail": "“The Sphinx and the Pyramid,” Photo Travel, PSA 2026-1158"
       }
     ],
     "portfolio-60.jpg": [
@@ -144,6 +169,11 @@
         "in": "gppa",
         "result": "Shortlisted",
         "detail": "“La Paz,” series “Faces of Peace”"
+      },
+      {
+        "in": "crisscross",
+        "result": "Accepted",
+        "detail": "“Woman in Red,” Photo Travel, PSA 2026-1316"
       }
     ],
     "portfolio-73.jpg": [
@@ -151,6 +181,16 @@
         "in": "no-frames",
         "result": "Honorable Mention",
         "detail": "“ColonyPanorama,” Nature"
+      },
+      {
+        "in": "sf-cps",
+        "result": "Accepted",
+        "detail": "“Colony Panorama,” Birds, FIAP 2026/389, PSA 2026-1210"
+      },
+      {
+        "in": "crisscross",
+        "result": "Accepted",
+        "detail": "“Colony Panorama,” Nature, PSA 2026-1316"
       }
     ],
     "portfolio-74.jpg": [
@@ -175,6 +215,16 @@
         "in": "gppa",
         "result": "Shortlisted",
         "detail": "“You’ve Got Me,” series “Faces of Peace”"
+      },
+      {
+        "in": "foto-fantasy",
+        "result": "Accepted",
+        "detail": "“Two Penguins,” Open Color, PSA 2026-1230"
+      },
+      {
+        "in": "campina",
+        "result": "Accepted",
+        "detail": "“Two Penguins,” Nature, PSA 2026-1158"
       }
     ],
     "portfolio-78.jpg": [
@@ -189,6 +239,20 @@
         "in": "sphere",
         "result": "Honorable Mention",
         "detail": "“Mysterious Spirits,” Photojournalism, PSA 2026-1382"
+      }
+    ],
+    "portfolio-79.jpg": [
+      {
+        "in": "zhuhai",
+        "result": "Accepted",
+        "detail": "“Trotting to the Pyramids,” Open Monochrome, FIAP 2026/474, PSA 2026-1292"
+      }
+    ],
+    "portfolio-81.jpg": [
+      {
+        "in": "campina",
+        "result": "Accepted",
+        "detail": "“Paine Overlook,” Color, PSA 2026-1158"
       }
     ]
   }

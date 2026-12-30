@@ -1,45 +1,41 @@
 ---
 import Layout   from '@layouts/Page.astro';
 import LinkList from '@components/LinkList.astro';
+import GalleryNav from '@components/GalleryNav.astro';
 import { photographySections } from '@links/registry';
-import photoAwards from '/src/data/photo-awards.json';
-import { GROUPS, galleryRows } from '/src/lib/gallery.mjs';
+import { galleryGroups } from '/src/lib/gallery.mjs';
 
-// data/photography-masonry.csv: filename,title,description,date,location,group.
-// Each photo shows under its group, in the order of the file.
-const photos = galleryRows();
-const groups = GROUPS
-  .map((g) => ({ ...g, photos: photos.filter((p) => p.group === g.key) }))
-  .filter((g) => g.photos.length > 0);
+// One page per gallery group. Photos come from data/photography-masonry.csv (the `group` column), with
+// contest results from src/data/photo-awards.json: awards first, then acceptances, then everything else.
+export function getStaticPaths() {
+  const groups = galleryGroups();
+  return groups.map((group) => ({ params: { group: group.key }, props: { group, groups } }));
+}
+const { group, groups } = Astro.props;
+
+// When a group has only a few award and acceptance photos (four or fewer in all), the two blocks share a row
+// instead of each taking a row with one or two photos in it.
+const [b0, b1, ...others] = group.blocks;
+const pair = b0?.key === 'awards' && b1?.key === 'acceptances' && b0.photos.length + b1.photos.length <= 4;
+const rows = pair ? [[b0, b1], ...others.map((b) => [b])] : group.blocks.map((b) => [b]);
 ---
 
-<Layout title="Photo Gallery">
+<Layout title={group.label} description={`${group.label}: ${group.photos.length} photos from Zoe Wacker's gallery.`}>
   <LinkList slot="sidebar" items={photographySections} orientation="vertical" />
 
-  <p class="intro">
-  Gallery of photos.
-  </p>
+  <GalleryNav groups={groups} current={group.key} />
 
-  <nav class="group-nav" aria-label="Photo groups">
-    {groups.map((g) => (
-      <a href={`#${g.key}`}><span class="t">{g.label}</span><span class="count">{g.photos.length}</span></a>
-    ))}
-  </nav>
-
-  {groups.map((g) => (
-    <section class="group" id={g.key} aria-labelledby={`${g.key}-heading`}>
-      <h2 id={`${g.key}-heading`}>{g.label}</h2>
+  {rows.map((row) => (
+    <div class:list={['row', { pair: row.length > 1 }]}>
+    {row.map((block) => (
+    <section class="block" style={`--n: ${block.photos.length}`}>
+      <h2>{block.label}</h2>
       <div class="masonry">
-        {g.photos.map(({ filename, title, description, date, location }) => {
+        {block.photos.map(({ filename, title, description, date, location, awards }) => {
           const fullSrc = `/images/${filename}`;
-          // Use thumbnail if available (for portfolio images)
-          const thumbSrc = filename.startsWith('portfolio/')
-            ? `/images/portfolio/thumbs/${filename.replace('portfolio/', '')}`
-            : fullSrc;
-          const alt = title || description || `${g.label}: photo from ${location}`;
+          const thumbSrc = `/images/portfolio/thumbs/${filename.replace('portfolio/', '')}`;
+          const alt = title || description || `${group.label}: photo from ${location}`;
           const hasMeta = Boolean(date || location);
-          const awards = (photoAwards.photos[filename.replace('portfolio/', '') as keyof typeof photoAwards.photos] ?? [])
-            .map((a) => ({ ...a, ...photoAwards.contests[a.in as keyof typeof photoAwards.contests] }));
           return (
             <figure class="masonry-item">
               <a href={fullSrc} target="_blank" rel="noopener">
@@ -62,50 +58,33 @@ const groups = GROUPS
         })}
       </div>
     </section>
+    ))}
+    </div>
   ))}
 
   <style>
-    .intro {
-      margin: 0 0 1rem 0;
-      line-height: 1.6;
-    }
-
-    /* Jump links to each group: one ruled row in the same voice as the sidebar set list */
-    .group-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 2rem;
-      margin: 1.5rem 0 0;
-      padding: 0.35rem 0;
-      border-top: 1px solid var(--hair);
-      border-bottom: 1px solid var(--hair);
-    }
-    .group-nav a {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 0.45rem;
-      padding: 0.55rem 0;
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.35;
-      color: var(--ink);
-      text-decoration: none;
-      white-space: nowrap;
-      transition: color .25s;
-    }
-    .group-nav a:visited { color: var(--ink); }
-    .group-nav a:hover { color: var(--deep-rose); text-decoration: none; }
-    .group-nav .count {
-      font-family: var(--serif);
-      font-variation-settings: var(--soft);
+    /* Block headings (Awards, Acceptances, More photos): small mono labels, not full section titles */
+    .block h2 {
+      margin: 2.5rem 0 1rem;
+      font-family: var(--mono);
+      font-size: 12px;
       font-weight: 500;
-      font-size: 17px;
-      line-height: 1;
+      letter-spacing: .12em;
+      text-transform: uppercase;
       color: var(--rose-text);
     }
 
-    .group { scroll-margin-top: 1rem; }
-    .group h2 { margin-bottom: 1rem; }
+    /* A short Awards block and a short Acceptances block sit side by side on wide screens, each as wide as its photos */
+    @media (min-width: 900px) {
+      .row { --cols: 3; }
+      .row.pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 1rem; }
+      .pair .block {
+        width: calc((100% - (var(--cols) - 1) * 1rem) / var(--cols) * var(--n) + (var(--n) - 1) * 1rem);
+        max-width: 100%;
+      }
+      .pair .masonry { column-count: var(--n); }
+    }
+    @media (min-width: 1200px) { .row { --cols: 4; } }
 
     /* Masonry via CSS columns (no JS) */
     .masonry {
@@ -152,4 +131,3 @@ const groups = GROUPS
     .award .result { color: var(--gold-text); }
   </style>
 </Layout>
-

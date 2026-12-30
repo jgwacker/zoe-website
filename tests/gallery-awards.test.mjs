@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import { readDist } from './helpers.mjs';
 import { GROUPS, galleryRows } from '../src/lib/gallery.mjs';
 
-// Gallery photos that placed in contests, and the award page each one links to.
+// Gallery photos with a contest result (award or salon acceptance), and the award page each one links to.
 const AWARDED = {
-  'portfolio-32.jpg': ['tpoy-competition-2025'],
+  'portfolio-32.jpg': ['tpoy-competition-2025', 'campina-2026'],
   'portfolio-42.jpg': ['peninsula-photo-competition-2025'],
   'portfolio-55.jpg': ['global-peace-photo-award-2026'],
   'portfolio-59.jpg': ['tpoy-competition-2025'],
@@ -15,22 +15,27 @@ const AWARDED = {
   'portfolio-64.jpg': ['npcfk-competition-home-2025', 'global-peace-photo-award-2026'],
   'portfolio-65.jpg': ['tpoy-competition-2025', 'global-peace-photo-award-2026'],
   'portfolio-70.jpg': ['tpoy-competition-2025'],
-  'portfolio-72.jpg': ['npcfk-competition-life-in-red-2026', 'global-peace-photo-award-2026'],
-  'portfolio-73.jpg': ['no-frames-2026'],
+  'portfolio-72.jpg': ['npcfk-competition-life-in-red-2026', 'global-peace-photo-award-2026', 'crisscross-circuit-2026'],
+  'portfolio-73.jpg': ['no-frames-2026', 'san-francisco-cps-2026', 'crisscross-circuit-2026'],
   'portfolio-74.jpg': ['global-peace-photo-award-2026'],
   'portfolio-75.jpg': ['tpoy-competition-2025'],
   'portfolio-76.jpg': ['tpoy-competition-2025'],
-  'portfolio-77.jpg': ['npcfk-competition-shelter-2026', 'petange-youth-photo-contest-2026', 'global-peace-photo-award-2026'],
+  'portfolio-77.jpg': ['npcfk-competition-shelter-2026', 'petange-youth-photo-contest-2026', 'global-peace-photo-award-2026', 'foto-fantasy-circuit-2026', 'campina-2026'],
   'portfolio-78.jpg': ['global-peace-photo-award-2026'],
+  'portfolio-79.jpg': ['zhuhai-2026'],
+  'portfolio-81.jpg': ['campina-2026'],
   'portfolio-98.jpg': ['sphere-circuit-2026'],
 };
 
+/** Every photo figure in the gallery, keyed by file name, gathered from the five group pages. */
 function galleryItems() {
-  const html = readDist('/photography/masonry/');
   const items = {};
-  for (const [fig] of html.matchAll(/<figure[^>]*class="masonry-item"[^>]*>[\s\S]*?<\/figure>/g)) {
-    const file = fig.match(/\/images\/portfolio\/(portfolio-\d+\.jpg)"/)?.[1];
-    if (file) items[file] = fig;
+  for (const g of GROUPS) {
+    const html = readDist(`/photography/masonry/${g.key}/`);
+    for (const [fig] of html.matchAll(/<figure[^>]*class="masonry-item"[^>]*>[\s\S]*?<\/figure>/g)) {
+      const file = fig.match(/\/images\/portfolio\/(portfolio-\d+\.jpg)"/)?.[1];
+      if (file) items[file] = fig;
+    }
   }
   return items;
 }
@@ -74,18 +79,60 @@ test('gallery: every photo has a group, a date and a place, and its image and th
   assert.doesNotMatch(fs.readFileSync('data/photography-masonry.csv', 'utf8'), /Valpairso/);
 });
 
-test('gallery: photos sit under their group heading, in the order of the list, with a jump link to each group', () => {
+// 0 = has an award (anything but a plain acceptance), 1 = accepted only, 2 = no result yet.
+function tiers() {
+  const { photos } = JSON.parse(fs.readFileSync('src/data/photo-awards.json', 'utf8'));
+  return (n) => {
+    const results = (photos[`portfolio-${n}.jpg`] ?? []).map((a) => a.result);
+    return results.some((r) => r !== 'Accepted') ? 0 : results.length ? 1 : 2;
+  };
+}
+
+test('gallery: each group has its own page, with awards first, then acceptances, then the rest', () => {
+  const rows = galleryRows();
+  const tier = tiers();
+  const BLOCKS = ['Awards', 'Acceptances', 'More photos'];
+  for (const g of GROUPS) {
+    const html = readDist(`/photography/masonry/${g.key}/`);
+    assert.match(html, new RegExp(`<h1[^>]*>\\s*${g.label}\\s*</h1>`), `${g.key} page title`);
+    const mine = rows.filter((r) => r.group === g.key);
+    const expected = [0, 1, 2].flatMap((t) => mine.filter((r) => tier(r.n) === t).map((r) => r.n));
+    const shown = [...html.matchAll(/<figure[^>]*class="masonry-item"[^>]*>[\s\S]*?\/images\/portfolio\/portfolio-(\d+)\.jpg"/g)].map((m) => m[1]);
+    assert.deepEqual(shown, expected, `${g.key}: order of photos`);
+    const blocks = [...html.matchAll(/<section[^>]*class="block"[^>]*>\s*<h2[^>]*>([^<]+)<\/h2>([\s\S]*?)<\/section>/g)];
+    const want = [0, 1, 2].filter((t) => mine.some((r) => tier(r.n) === t));
+    assert.deepEqual(blocks.map((b) => b[1].trim()), want.map((t) => BLOCKS[t]), `${g.key}: block headings`);
+    blocks.forEach((b, i) => {
+      const inBlock = [...b[2].matchAll(/\/images\/portfolio\/portfolio-(\d+)\.jpg"/g)].map((m) => m[1]);
+      assert.deepEqual(inBlock, mine.filter((r) => tier(r.n) === want[i]).map((r) => r.n), `${g.key}: photos under ${b[1].trim()}`);
+    });
+    for (const other of GROUPS) {
+      const link = html.match(new RegExp(`<a href="/photography/masonry/${other.key}/"[^>]*>`));
+      assert.ok(link, `${g.key} page links to ${other.key}`);
+      assert.equal(/aria-current="page"/.test(link[0]), other.key === g.key, `${g.key} page marks only itself current (${other.key})`);
+    }
+  }
+});
+
+test('gallery: the landing page shows one card per group, with a cover photo and a count, and no photo wall', () => {
   const html = readDist('/photography/masonry/');
   const rows = galleryRows();
-  const sections = [...html.matchAll(/<section[^>]*class="group"[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
-  assert.deepEqual(sections.map((m) => m[1]), GROUPS.map((g) => g.key), 'five group sections, in order');
-  for (const [, key, body] of sections) {
-    const g = GROUPS.find((x) => x.key === key);
-    assert.match(body, new RegExp(`<h2[^>]*>\\s*${g.label}\\s*</h2>`), `${key} has its heading`);
-    const shown = [...body.matchAll(/<figure[^>]*class="masonry-item"[^>]*>[\s\S]*?\/images\/portfolio\/portfolio-(\d+)\.jpg"/g)].map((m) => m[1]);
-    assert.deepEqual(shown, rows.filter((r) => r.group === key).map((r) => r.n), `${key} photos`);
-    assert.match(html, new RegExp(`<a href="#${key}"[^>]*>`), `jump link to ${key}`);
-  }
+  const cards = [...html.matchAll(/<figure[^>]*class="group-card"[^>]*>[\s\S]*?<\/figure>/g)].map((m) => m[0]);
+  assert.equal(cards.length, GROUPS.length);
+  GROUPS.forEach((g, i) => {
+    assert.match(cards[i], new RegExp(`<a href="/photography/masonry/${g.key}/"`), `card ${i + 1} links to ${g.key}`);
+    assert.match(cards[i], /<img[^>]*src="\/images\/portfolio\/thumbs\/portfolio-\d+\.jpg"/, `${g.key} card has a cover photo`);
+    assert.ok(cards[i].includes(g.label), `${g.key} card names the group`);
+    assert.match(cards[i], new RegExp(`\\b${rows.filter((r) => r.group === g.key).length} photos\\b`), `${g.key} card shows its count`);
+  });
+  assert.doesNotMatch(html, /class="masonry-item"/);
+});
+
+test('gallery: Paine Overlook (81), accepted at Campina, is in the gallery', () => {
+  const r = galleryRows().find((x) => x.n === '81');
+  assert.ok(r, 'portfolio-81.jpg is in the gallery');
+  assert.equal(r.group, 'landscapes');
+  assert.equal(r.title, 'Paine Overlook');
 });
 
 test('gallery: the Morocco photos (127–161) are in, dated December 2026 and web-sized (≤ 5 MB)', () => {
