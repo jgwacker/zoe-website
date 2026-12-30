@@ -12,10 +12,6 @@ const groups = galleryGroups();
 <Layout title="Photo Gallery">
   <LinkList slot="sidebar" items={photographySections} orientation="vertical" />
 
-  <p class="intro">
-  Gallery of photos.
-  </p>
-
   <div class="group-cards">
     {groups.map((g) => {
       const cover = g.photos[0];
@@ -34,11 +30,6 @@ const groups = galleryGroups();
   </div>
 
   <style>
-    .intro {
-      margin: 0 0 1.5rem 0;
-      line-height: 1.6;
-    }
-
     .group-cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

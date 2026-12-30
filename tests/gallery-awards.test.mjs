@@ -167,6 +167,7 @@ test('gallery: the landing page shows one card per group, with a cover photo and
     assert.match(cards[i], new RegExp(`\\b${rows.filter((r) => r.group === g.key).length} photos\\b`), `${g.key} card shows its count`);
   });
   assert.doesNotMatch(html, /class="masonry-item"/);
+  assert.doesNotMatch(html, /Gallery of photos/, 'no filler intro line');
 });
 
 test('gallery: photos entered in FIAP/PSA salons show their salon title, which wins over any other name', () => {
