@@ -169,6 +169,16 @@ test('gallery: the landing page shows one card per group, with a cover photo and
   assert.doesNotMatch(html, /class="masonry-item"/);
 });
 
+test('gallery: photos entered in FIAP/PSA salons show their salon title, which wins over any other name', () => {
+  const title = Object.fromEntries(galleryRows().map((r) => [r.n, r.title]));
+  assert.equal(title['73'], 'Colony Panorama');
+  assert.equal(title['72'], 'Woman in Red', 'not "Day of the Dead"');
+  assert.equal(title['79'], 'Trotting to the Pyramids');
+  assert.equal(title['32'], 'The Sphinx and the Pyramid');
+  assert.equal(title['42'], 'Cinderello');
+  assert.match(readDist('/photography/masonry/animals/'), /<strong[^>]*class="title"[^>]*>Colony Panorama<\/strong>/);
+});
+
 test('gallery: Paine Overlook (81), accepted at Campina, is in the gallery', () => {
   const r = galleryRows().find((x) => x.n === '81');
   assert.ok(r, 'portfolio-81.jpg is in the gallery');
