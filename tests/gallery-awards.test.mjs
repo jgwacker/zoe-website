@@ -176,6 +176,11 @@ test('gallery: photos entered in FIAP/PSA salons show their salon title, which w
   assert.equal(title['79'], 'Trotting to the Pyramids');
   assert.equal(title['32'], 'The Sphinx and the Pyramid');
   assert.equal(title['42'], 'Cinderello');
+  assert.equal(title['64'], 'Nubian Beat');
+  const strip = Object.fromEntries(JSON.parse(fs.readFileSync('src/data/exhibit.json', 'utf8')).items.map((i) => [i.image.split('/').pop(), i.title]));
+  assert.equal(strip['portfolio-72.jpg'], 'Woman in Red', 'homepage strip');
+  assert.equal(strip['portfolio-64.jpg'], 'Nubian Beat', 'homepage strip');
+  assert.equal(strip['portfolio-77.jpg'], 'Two Penguins', 'homepage strip');
   assert.match(readDist('/photography/masonry/animals/'), /<strong[^>]*class="title"[^>]*>Colony Panorama<\/strong>/);
 });
 
