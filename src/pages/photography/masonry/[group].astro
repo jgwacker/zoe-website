@@ -14,10 +14,13 @@ export function getStaticPaths() {
 }
 const { group, groups } = Astro.props;
 
-// Thumbnail sizes, so each photo's space is known before it loads (the layout script below measures heights).
-const size = Object.fromEntries(await Promise.all(group.photos.map(async ({ n }) => {
+// Thumbnail sizes, so each photo's space is reserved before it loads, plus `tall`: a rough height for the
+// photo and its caption, in column widths. The layout script below balances columns with it, so it never
+// has to measure the page.
+const size = Object.fromEntries(await Promise.all(group.photos.map(async ({ n, title, awards }) => {
   const { width, height } = await sharp(`public/images/portfolio/thumbs/portfolio-${n}.jpg`).metadata();
-  return [n, { width, height }];
+  const captionLines = (title ? 1 : 0) + 2 + awards.length * 4;
+  return [n, { width, height, tall: (height / width + 0.1 + captionLines * 0.09).toFixed(2) }];
 })));
 ---
 
@@ -33,7 +36,7 @@ const size = Object.fromEntries(await Promise.all(group.photos.map(async ({ n })
       const alt = title || description || `${group.label}: photo from ${location}`;
       const hasMeta = Boolean(date || location);
       return (
-        <figure class="masonry-item">
+        <figure class="masonry-item" data-tall={size[n].tall}>
           <a href={fullSrc} target="_blank" rel="noopener">
             <img src={thumbSrc} alt={alt} width={size[n].width} height={size[n].height} loading="lazy" decoding="async" />
           </a>
@@ -58,43 +61,52 @@ const size = Object.fromEntries(await Promise.all(group.photos.map(async ({ n })
     // CSS columns fill top to bottom, which would run the first photos (the award winners) down the left
     // column. This deals the photos into columns left to right instead, each into the shortest column so far,
     // so the first ones run across the top. Without JavaScript the CSS-columns wall still shows every photo.
+    //
+    // It reads nothing from the page's styles or layout: the column count comes from the same breakpoints as
+    // the CSS, asked of the window, and column heights are summed from each photo's `data-tall` estimate.
+    const BREAKPOINTS = [[1200, 4], [900, 3], [560, 2]] as const;
+    const queries = BREAKPOINTS.map(([min, cols]) => ({ cols, mq: window.matchMedia(`(min-width: ${min}px)`) }));
+    const columnCount = () => queries.find((q) => q.mq.matches)?.cols ?? 1;
+
     function layout(wall: HTMLElement) {
-      const count = parseInt(getComputedStyle(wall).getPropertyValue('--cols'), 10) || 1;
+      const count = columnCount();
       if (Number(wall.dataset.cols) === count) return;
       const items = [...wall.querySelectorAll<HTMLElement>('.masonry-item')];
       items.forEach((item, i) => { item.dataset.i ??= String(i); });
       items.sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
       const columns = Array.from({ length: count }, () => {
-        const column = document.createElement('div');
-        column.className = 'col';
-        return column;
+        const el = document.createElement('div');
+        el.className = 'col';
+        return { el, tall: 0 };
       });
-      wall.classList.add('dealt');
-      wall.replaceChildren(...columns);
       for (const item of items) {
         let shortest = columns[0];
-        for (const column of columns) if (column.offsetHeight < shortest.offsetHeight) shortest = column;
-        shortest.append(item);
+        for (const column of columns) if (column.tall < shortest.tall) shortest = column;
+        shortest.el.append(item);
+        shortest.tall += Number(item.dataset.tall) || 1;
       }
+      wall.classList.add('dealt');
+      wall.replaceChildren(...columns.map((c) => c.el));
       wall.dataset.cols = String(count);
     }
     const walls = [...document.querySelectorAll<HTMLElement>('.masonry')];
     const run = () => walls.forEach(layout);
     run();
-    window.addEventListener('resize', run);
+    // Lay out again whenever the column count could have changed.
+    queries.forEach(({ mq }) => mq.addEventListener('change', run));
+    window.addEventListener('pageshow', run);
   </script>
 
   <style>
-    /* The wall. --cols is the column count; the script above reads it. */
+    /* The wall. The script above uses the same breakpoints; keep the two in step. */
     .masonry {
-      --cols: 1;
       margin-top: 2rem;
       column-gap: 1rem;
-      column-count: var(--cols);
+      column-count: 1;
     }
-    @media (min-width: 560px) { .masonry { --cols: 2; } }
-    @media (min-width: 900px) { .masonry { --cols: 3; } }
-    @media (min-width: 1200px) { .masonry { --cols: 4; } }
+    @media (min-width: 560px) { .masonry { column-count: 2; } }
+    @media (min-width: 900px) { .masonry { column-count: 3; } }
+    @media (min-width: 1200px) { .masonry { column-count: 4; } }
 
     /* Once the script has dealt the photos into columns */
     .masonry.dealt { column-count: auto; display: flex; align-items: flex-start; gap: 1rem; }

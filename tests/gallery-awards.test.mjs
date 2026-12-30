@@ -132,6 +132,29 @@ test('gallery: on screen the first photos run across the top row, not down the f
   }
 });
 
+test('gallery: the wall keeps as many columns as the window allows on every group page, and follows a resize', async (t) => {
+  const srv = await serveDist();
+  const browser = await launch();
+  t.after(async () => { await browser.close(); await srv.close(); });
+  const columns = (page) => page.evaluate(() => {
+    const cols = [...document.querySelectorAll('.masonry .col')];
+    return { count: cols.length, empty: cols.filter((c) => c.children.length === 0).length, heights: cols.map((c) => c.offsetHeight) };
+  });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  for (const g of GROUPS) {
+    await page.goto(`${srv.url}/photography/masonry/${g.key}/`, { waitUntil: 'load' });
+    const c = await columns(page);
+    assert.equal(c.count, 4, `${g.key}: four columns at 1440px`);
+    assert.equal(c.empty, 0, `${g.key}: no empty column`);
+    assert.ok(Math.max(...c.heights) / Math.min(...c.heights) < 1.6, `${g.key}: columns are roughly even (${c.heights})`);
+  }
+  for (const [width, want] of [[700, 2], [400, 1], [1000, 3], [1440, 4]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForFunction((n) => document.querySelectorAll('.masonry .col').length === n, want);
+    assert.equal((await columns(page)).empty, 0, `${width}px: no empty column`);
+  }
+});
+
 test('gallery: the landing page shows one card per group, with a cover photo and a count, and no photo wall', () => {
   const html = readDist('/photography/masonry/');
   const rows = galleryRows();
